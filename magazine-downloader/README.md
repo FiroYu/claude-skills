@@ -18,6 +18,8 @@ GitHub 上的外刊仓库良莠不齐：最热门的聚合仓库会在杂志文�
 
 流程：`build_manifest.py`（GitHub API 聚合清单，支持断点）→ `download_curl.sh`（4 并发 curl，实测 15MB/s）→ `scan_ads.py`（EPUB 全内页 + PDF 前12页，30+ 广告关键词）→ 生成来源说明。
 
+**默认只保留 EPUB**（电纸书阅读最优：重排版、调字号、查词）。需要平板看原版杂志版式时加 `--formats pdf`。
+
 ## 来源状态（2026-12-12 实测）
 
 | 杂志 | 来源仓库 | 状态 |

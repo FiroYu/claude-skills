@@ -2,7 +2,7 @@
 name: magazine-downloader
 description: 从 GitHub 开源仓库批量下载英文外刊杂志（经济学人/纽约客/时代周刊/大西洋月刊/连线），纯净无广告验证，按杂志+年份归类到本地文件夹。当用户提到下载外刊、英文杂志、经济学人、纽约客、时代周刊、TIME、New Yorker、Economist、Atlantic、Wired、追外刊、最新一期、全年合集、建外刊库时使用——即使用户只说"帮我下点英文杂志看"。
 argument-hint: [年份] [杂志名...]（如: 2026 经济学人 纽约客）
-version: 1.0.0
+version: 1.1.0
 user-invocable: true
 allowed-tools: Read, Write, Edit, Bash, Glob, Grep
 ---
@@ -28,22 +28,36 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep
 
 来源会失效（仓库被删/停更/开始加广告）。如果脚本输出为空或下载失败，按「来源失效排查」一节重新找源，并用 `scripts/scan_ads.py` 抽样验证干净后再加入 `sources.json`。
 
+## 格式策略（默认只保留 EPUB）
+
+**电纸书（Kindle/Kobo/掌阅等）阅读优先保留 EPUB**：文字重排版、可调字号、支持查词，而 PDF 版式固定在 6-10 英寸墨水屏上基本没法看。因此：
+
+- `build_manifest.py` 默认 `--formats epub`，只抓 EPUB
+- 个别期全网只有 PDF（如经济学人 2026-09 后的部分来源）时，用 `--formats epub,pdf` 或 `--formats pdf` 补
+- 想在平板/大屏看原版版式（广告、图表、装帧）再抓 PDF：`--formats pdf`
+- 目录里同时存在两种格式时，问都不问就删 PDF 留 EPUB 是默认动作（除非用户明说要 PDF）
+- sources.json 里各来源的 `*_formats` 字段记录的是**该来源实际提供**的格式，是能力上限，不要因为"只留 epub"而改它
+
 ## 工作流程
 
 ```bash
 # 1. 生成下载清单（查 GitHub Releases/Contents API 自动聚合，已存在文件会跳过=断点续传）
-py -I <skill目录>/scripts/build_manifest.py --year 2026 --root "D:\外刊" [--only 经济学人,纽约客]
+py -I <skill目录>/scripts/build_manifest.py --year 2026 --root "D:\外刊" \
+    [--only 经济学人,纽约客] [--formats epub]
 
 # 2. 并行下载（必须 curl！4 并发，约 15MB/s）
-bash <skill目录>/scripts/download_curl.sh <skill目录>/scripts/manifest.tsv 4
+bash <skill目录>/scripts/download_curl.sh <清单路径> 4
 
 # 3. 广告扫描（EPUB 全部内页 + PDF 前12页，30+ 关键词）
 py -I <skill目录>/scripts/scan_ads.py --root "D:\外刊"
 
-# 4. 在输出根目录写一份 来源与说明.txt（来源仓库、覆盖范围、缺口、扫描结论）
+# 4. 清理冗余格式：库里同期同时有 PDF+EPUB 时，删 PDF 留 EPUB（见格式策略）
+#    Windows 下: 在杂志根目录执行 find . -name "*.pdf" -delete 前先列出来核对期数
+
+# 5. 在输出根目录写一份 来源与说明.txt（来源仓库、覆盖范围、缺口、扫描结论、格式策略）
 ```
 
-参数语义：`--year` 默认当前年份；`--root` 默认 `D:\外刊`；`--only` 不传则下载全部 5 种。重复运行安全（已有文件自动 SKIP）。
+参数语义：`--year` 默认当前年份；`--root` 默认 `D:\外刊`；`--only` 不传则下载全部 5 种；`--formats` 默认 epub。重复运行安全（已有文件自动 SKIP）。
 
 ## 关键坑（实测教训，不要重蹈）
 

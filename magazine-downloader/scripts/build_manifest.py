@@ -2,7 +2,8 @@
 """按 sources.json 生成下载清单: url<TAB>目标路径<TAB>预期字节
 
 用法:
-  py -I build_manifest.py [--year 2026] [--root "D:\\外刊"] [--only 经济学人,纽约客] [--out manifest.tsv]
+  py -I build_manifest.py [--year 2026] [--root "D:\\外刊"] [--only 经济学人,纽约客]
+                          [--formats epub] [--out manifest.tsv]
 依赖: gh CLI 已登录 (用 gh api 查询 Releases/Contents, 无需处理分页和鉴权)
 """
 import argparse, io, json, os, subprocess, sys
@@ -44,8 +45,11 @@ def main():
     ap.add_argument("--year", default=str(__import__("datetime").date.today().year))
     ap.add_argument("--root", default=r"D:\外刊")
     ap.add_argument("--only", default="", help="逗号分隔, 只抓这些杂志")
+    ap.add_argument("--formats", default="epub",
+                    help="逗号分隔, 要抓的格式; 默认 epub(电纸书阅读最优), 需要原版排版用 --formats epub,pdf")
     ap.add_argument("--out", default=DEFAULT_OUT)
     a = ap.parse_args()
+    want_formats = {x.strip().lower() for x in a.formats.split(",") if x.strip()}
 
     cfg = json.load(open(os.path.join(SKILL_ROOT, "sources.json"), encoding="utf-8"))
     wanted = set(a.only.split(",")) if a.only else None
@@ -76,7 +80,7 @@ def main():
                     emag_dates[(mag, ymd)] = True
                     for asset in r["assets"]:
                         ext = asset["name"].rsplit(".", 1)[-1].lower()
-                        if ext in c_formats(cfg, mag, "emagzines_formats"):
+                        if ext in c_formats(cfg, mag, "emagzines_formats") and ext in want_formats:
                             add(mag, isod, ext, asset["browser_download_url"], asset["size"])
 
     # ---- fill_repos (advancejar 等, 补缺) ----
@@ -92,7 +96,7 @@ def main():
             for it in items:
                 name = it.get("name", "")
                 ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
-                if ext not in fr.get("formats", ["epub"]):
+                if ext not in fr.get("formats", ["epub"]) or ext not in want_formats:
                     continue
                 ymd = "".join(ch for ch in name if ch.isdigit())[:8]
                 if not ymd or not ymd.startswith(a.year):
@@ -114,6 +118,7 @@ def main():
             print(f"[warn] 跳过 {d}: {e}")
             continue
         fmts = c.get("awesome_formats", ["epub"])
+        fmts = [f for f in fmts if f in want_formats]
         for it in issues:
             name = it.get("name", "")
             if it.get("type") != "dir" or not name.startswith(f"{a.year}."):
