@@ -1,46 +1,47 @@
 {
-  "emagzines_repo": "plsy1/emagzines",
-  "awesome_repo": "hehonghui/awesome-english-ebooks",
-  "awesome_branch": "master",
   "magazines": {
     "经济学人": {
-      "emagzines_prefix": "te",
-      "emagzines_formats": ["pdf", "epub"],
-      "notes": "emagzines 的经济学人自 2026-08-29 起停更（抓取失效），之后的期数无干净直链源"
+      "sources": [
+        {"type": "releases", "repo": "plsy1/emagzines", "prefix": "te", "formats": ["epub"]},
+        {"type": "dirtree", "repo": "Monkfishare/The_Economist", "branch": "main", "dir": "TE", "year_nesting": true, "formats": ["epub"]},
+        {"type": "loose", "repo": "Monkfishare/The_Economist", "branch": "main", "dir": "World_Ahead", "formats": ["epub"], "dest_template": "经济学人_年度展望{year}"}
+      ],
+      "notes": "emagzines 已于2026-08-29停更经济学人，Monkfishare/The_Economist 接力（全年50期+The World Ahead年度特刊）"
     },
     "纽约客": {
-      "emagzines_prefix": "ny",
-      "emagzines_formats": ["pdf", "epub"],
-      "fill_repos": [
-        {
-          "repo": "advancejar/NewYorker2026",
-          "branch": "main",
-          "file_pattern": "TheNewYorker-{yyyymmdd}.epub",
-          "formats": ["epub"]
-        },
-        {
-          "repo": "advancejar/eMagazine",
-          "branch": "master",
-          "file_pattern": "TheNewYorker-{yyyymmdd}.epub",
-          "formats": ["epub"]
-        }
+      "sources": [
+        {"type": "releases", "repo": "plsy1/emagzines", "prefix": "ny", "formats": ["epub"]},
+        {"type": "rootfiles", "repo": "advancejar/NewYorker2026", "branch": "main", "formats": ["epub"], "pattern": "^TheNewYorker-([0-9]{8})\\.epub$"},
+        {"type": "rootfiles", "repo": "advancejar/eMagazine", "branch": "main", "formats": ["epub"], "pattern": "^TheNewYorker-([0-9]{8})\\.epub$"},
+        {"type": "dirtree", "repo": "Monkfishare/New_Yorker", "branch": "main", "dir": "NY", "year_nesting": true, "formats": ["epub"]},
+        {"type": "dirtree", "repo": "hehonghui/awesome-english-ebooks", "branch": "master", "dir": "02_new_yorker", "year_nesting": false, "formats": ["epub"]}
       ],
-      "notes": "advancejar 系列为纽约客补缺（部分期全网仅 EPUB 无 PDF）"
+      "notes": "advancejar 自2026-12起转公众号更新（GitHub仅历史档，分支已改名main），Monkfishare/New_Yorker 接力，awesome 兜底；部分期全网仅EPUB"
     },
     "时代周刊": {
-      "emagzines_prefix": "tm",
-      "emagzines_formats": ["pdf", "epub"],
-      "notes": "TIME 为双周刊节奏，每月约 2 期；单文件较大（epub/pdf 各 45-65MB）"
+      "sources": [
+        {"type": "releases", "repo": "plsy1/emagzines", "prefix": "tm", "formats": ["epub"]},
+        {"type": "dirtree", "repo": "Monkfishare/TIME_magazine", "branch": "main", "dir": "TM", "year_nesting": true, "formats": ["epub"]}
+      ],
+      "notes": "双周刊节奏；emagzines 与 Monkfishare 两源期数一致，互为备份"
     },
     "大西洋月刊": {
-      "awesome_dir": "04_atlantic",
-      "awesome_formats": ["pdf", "epub"],
-      "notes": "awesome 仓库按月更新且月份不全，以目录实际内容为准"
+      "sources": [
+        {"type": "dirtree", "repo": "Monkfishare/The_Atlantic", "branch": "main", "dir": "AT", "year_nesting": true, "formats": ["epub"]}
+      ],
+      "notes": "月刊，封面日期超前（次年1月刊当年可下载）；曾用 awesome-english-ebooks（命名带日，已统一切换）"
+    },
+    "科学美国人": {
+      "sources": [
+        {"type": "dirtree", "repo": "Monkfishare/Scientific_American", "branch": "main", "dir": "SA", "year_nesting": true, "formats": ["epub"]}
+      ],
+      "notes": "月刊；8月为夏季合刊通常缺一期"
     },
     "连线": {
-      "awesome_dir": "05_wired",
-      "awesome_formats": ["epub"],
-      "notes": "awesome 仓库仅有 EPUB；月份不全"
+      "sources": [
+        {"type": "dirtree", "repo": "hehonghui/awesome-english-ebooks", "branch": "master", "dir": "05_wired", "year_nesting": false, "formats": ["epub"]}
+      ],
+      "notes": "全年月刊；仅此一源。注意 awesome 的经济学人文件有广告页，严禁扩展到该杂志"
     }
   }
 }

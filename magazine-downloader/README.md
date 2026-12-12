@@ -24,12 +24,14 @@ GitHub 上的外刊仓库良莠不齐：最热门的聚合仓库会在杂志文�
 
 | 杂志 | 来源仓库 | 状态 |
 | --- | --- | --- |
-| 经济学人 | [plsy1/emagzines](https://github.com/plsy1/emagzines) | ✅ 干净；⚠️ 2026-08 后停更 |
-| 纽约客 | emagzines + [advancejar/NewYorker2026](https://github.com/advancejar/NewYorker2026) | ✅ 干净，全年 |
-| 时代周刊 | emagzines | ✅ 干净，双周刊 |
-| 大西洋月刊 / 连线 | [awesome-english-ebooks](https://github.com/hehonghui/awesome-english-ebooks) | ✅ 这两本干净；⚠️ 该仓库经济学人文件**有广告页已禁用** |
+| 经济学人 | emagzines(停更) → [Monkfishare/The_Economist](https://github.com/Monkfishare/The_Economist) | ✅ 全年50期 + 年度特刊 |
+| 纽约客 | emagzines → [advancejar](https://github.com/advancejar/NewYorker2026)(已转公众号) → [Monkfishare/New_Yorker](https://github.com/Monkfishare/New_Yorker) → awesome 兜底 | ✅ 全年50期 |
+| 时代周刊 | emagzines ↔ [Monkfishare/TIME_magazine](https://github.com/Monkfishare/TIME_magazine) | ✅ 21期互备 |
+| 大西洋月刊 | [Monkfishare/The_Atlantic](https://github.com/Monkfishare/The_Atlantic) | ✅ 全年12期 |
+| 科学美国人 | [Monkfishare/Scientific_American](https://github.com/Monkfishare/Scientific_American) | ✅ 11期 |
+| 连线 | [awesome-english-ebooks](https://github.com/hehonghui/awesome-english-ebooks) | ✅ 全年12期；⚠️ 该仓库经济学人文件**有广告页已禁用** |
 
-其他杂志（华尔街日报、新科学家、科学美国人、彭博等）无 GitHub 直链源，替代渠道见 [references/其他外刊渠道.md](references/其他外刊渠道.md)。
+其他杂志（华尔街日报、新科学家、彭博等）无 GitHub 直链源，替代渠道见 [references/其他外刊渠道.md](references/其他外刊渠道.md)。
 
 ## 安装
 
