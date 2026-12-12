@@ -7,6 +7,7 @@ Public collection of [Claude Code](https://claude.com/claude-code) skills in the
 | Skill | Description |
 | --- | --- |
 | [limit-break · 限界突破](limit-break/) | Pursue outcomes you would not seriously attempt: raise speed, altitude, depth, or range, and let external evidence judge the result. 追求原本不会认真尝试的结果，以真实反馈裁决突破成败。 |
+| [magazine-downloader · 外刊下载器](magazine-downloader/) | Download ad-free English magazines (Economist / New Yorker / TIME / Atlantic / Wired) from verified GitHub repos, organized by magazine and year, with automatic ad-scan. 从实测干净的 GitHub 开源仓库批量下载英文外刊并做广告植入扫描。 |
 
 Each skill folder is self-contained. See [limit-break/README.md](limit-break/README.md) for the full introduction, method source, and method notes.
 

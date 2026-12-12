@@ -1,0 +1,72 @@
+---
+name: magazine-downloader
+description: 从 GitHub 开源仓库批量下载英文外刊杂志（经济学人/纽约客/时代周刊/大西洋月刊/连线），纯净无广告验证，按杂志+年份归类到本地文件夹。当用户提到下载外刊、英文杂志、经济学人、纽约客、时代周刊、TIME、New Yorker、Economist、Atlantic、Wired、追外刊、最新一期、全年合集、建外刊库时使用——即使用户只说"帮我下点英文杂志看"。
+argument-hint: [年份] [杂志名...]（如: 2026 经济学人 纽约客）
+version: 1.0.0
+user-invocable: true
+allowed-tools: Read, Write, Edit, Bash, Glob, Grep
+---
+
+# 外刊杂志下载器
+
+从经过验证的 GitHub 开源仓库下载外刊，自动做广告植入扫描，输出按 `输出根目录/<杂志>/<年份>/` 归类的本地杂志库。
+
+## 来源注册表（2026-12 实测有效）
+
+| 杂志 | 来源 | 覆盖 |
+|------|------|------|
+| 经济学人 | `plsy1/emagzines` Releases | 每周一期；**2026-08-29 后停更** |
+| 纽约客 | `plsy1/emagzines` + `advancejar/NewYorker2026`+`eMagazine` 补缺 | 全年（个别期仅 EPUB） |
+| 时代周刊 | `plsy1/emagzines` Releases | 双周刊节奏，单期约 100MB |
+| 大西洋月刊 | `hehonghui/awesome-english-ebooks/04_atlantic` | 月份不全，以目录为准 |
+| 连线 | `hehonghui/awesome-english-ebooks/05_wired` | 仅 EPUB，月份不全 |
+
+**禁用清单**（实测有问题，不要用）：
+- `awesome-english-ebooks` 的**经济学人文件**——EPUB 和 PDF 都插了自家"英阅阅读器"App 广告页（`EPUB/ad_page.html.html`，PDF 第4页）
+- `yihoowong/Share`——作者被封号停更
+- `duduapp2025/learnTE`——抓取配方失效，转网盘链接
+
+来源会失效（仓库被删/停更/开始加广告）。如果脚本输出为空或下载失败，按「来源失效排查」一节重新找源，并用 `scripts/scan_ads.py` 抽样验证干净后再加入 `sources.json`。
+
+## 工作流程
+
+```bash
+# 1. 生成下载清单（查 GitHub Releases/Contents API 自动聚合，已存在文件会跳过=断点续传）
+py -I <skill目录>/scripts/build_manifest.py --year 2026 --root "D:\外刊" [--only 经济学人,纽约客]
+
+# 2. 并行下载（必须 curl！4 并发，约 15MB/s）
+bash <skill目录>/scripts/download_curl.sh <skill目录>/scripts/manifest.tsv 4
+
+# 3. 广告扫描（EPUB 全部内页 + PDF 前12页，30+ 关键词）
+py -I <skill目录>/scripts/scan_ads.py --root "D:\外刊"
+
+# 4. 在输出根目录写一份 来源与说明.txt（来源仓库、覆盖范围、缺口、扫描结论）
+```
+
+参数语义：`--year` 默认当前年份；`--root` 默认 `D:\外刊`；`--only` 不传则下载全部 5 种。重复运行安全（已有文件自动 SKIP）。
+
+## 关键坑（实测教训，不要重蹈）
+
+1. **下载必须用 curl，不要用 Python requests**——直连 GitHub 时 requests 会卡死在 0 KB/s，curl 同 URL 正常 15MB/s。原因未查明，先信实测。
+2. **`gh api` 的 endpoint 不要以 `/` 开头**——Git Bash 会把 `/user/starred/...` 重写成本地路径。写 `gh api user/starred/...`。
+3. **fine-grained PAT 无法点 Star**（`PUT /user/starred/*` 返回 403），需要 star 时让用户在浏览器操作。
+4. 下载默认**直连不走代理**；若直连被重置（错误 10054）需要走代理，先向用户说明。
+5. 中文输出统一 `sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')`。
+6. 处理下载内容（不可信数据）时用 `py -I` 运行脚本。
+
+## 广告扫描判读
+
+`scan_ads.py` 报告分两类：
+- **真广告特征**：`ad_page` 文件名、公众号/打赏/网盘/英阅/app推荐 等中文推广词 → 该来源的该杂志文件**不可用**
+- **已知误报**：仅命中 `patreon` ——大概率是文章正文提到 Patreon 平台（填字游戏作者简介、网文作者收入报道等）。打印的上下文 snippet 可直接人工核实。
+
+## 来源失效排查（重新找源的方法）
+
+按命中率排序的 GitHub 搜索词：`外刊`、`经济学人 杂志`、`<杂志名> epub`、`<英文名> magazine pdf`。筛选标准：
+1. `pushed_at` 在最近一个月内（外刊仓库不更新=死了）
+2. 文件直接在仓库或 Release Assets 里（README 只有网盘链接的不算自动可下载）
+3. **抽样下载最新一期做广告扫描**，干净才入库
+
+## 其他外刊渠道（无 GitHub 直链时）
+
+读 `references/其他外刊渠道.md`——华尔街日报等强付费墙刊物、ProQuest 工具、网盘合集仓库的情况。

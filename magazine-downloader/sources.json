@@ -1,0 +1,46 @@
+{
+  "emagzines_repo": "plsy1/emagzines",
+  "awesome_repo": "hehonghui/awesome-english-ebooks",
+  "awesome_branch": "master",
+  "magazines": {
+    "经济学人": {
+      "emagzines_prefix": "te",
+      "emagzines_formats": ["pdf", "epub"],
+      "notes": "emagzines 的经济学人自 2026-08-29 起停更（抓取失效），之后的期数无干净直链源"
+    },
+    "纽约客": {
+      "emagzines_prefix": "ny",
+      "emagzines_formats": ["pdf", "epub"],
+      "fill_repos": [
+        {
+          "repo": "advancejar/NewYorker2026",
+          "branch": "main",
+          "file_pattern": "TheNewYorker-{yyyymmdd}.epub",
+          "formats": ["epub"]
+        },
+        {
+          "repo": "advancejar/eMagazine",
+          "branch": "master",
+          "file_pattern": "TheNewYorker-{yyyymmdd}.epub",
+          "formats": ["epub"]
+        }
+      ],
+      "notes": "advancejar 系列为纽约客补缺（部分期全网仅 EPUB 无 PDF）"
+    },
+    "时代周刊": {
+      "emagzines_prefix": "tm",
+      "emagzines_formats": ["pdf", "epub"],
+      "notes": "TIME 为双周刊节奏，每月约 2 期；单文件较大（epub/pdf 各 45-65MB）"
+    },
+    "大西洋月刊": {
+      "awesome_dir": "04_atlantic",
+      "awesome_formats": ["pdf", "epub"],
+      "notes": "awesome 仓库按月更新且月份不全，以目录实际内容为准"
+    },
+    "连线": {
+      "awesome_dir": "05_wired",
+      "awesome_formats": ["epub"],
+      "notes": "awesome 仓库仅有 EPUB；月份不全"
+    }
+  }
+}
